@@ -1,0 +1,49 @@
+# Local development database for SentinelRank.
+#
+#   Start:      docker compose up -d
+#   Stop:       docker compose down
+#   Wipe clean: docker compose down -v      (-v also deletes the stored data)
+#   Logs:       docker compose logs db
+#
+# The host machine already runs PostgreSQL natively on port 5432, so this
+# container is mapped to 5434 to avoid a collision. See ADR 0003.
+
+services:
+  db:
+    image: postgres:18
+    container_name: sentinelrank-db
+    restart: unless-stopped
+
+    # Values come from the .env file sitting next to this one.
+    # The ":-default" syntax means "use the .env value, or this fallback if unset",
+    # so the project still starts on a fresh clone with no .env present.
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sentinel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdev}
+      POSTGRES_DB: ${POSTGRES_DB:-sentinel_rank}
+
+    # "HOST:CONTAINER" — port 5434 on this machine forwards to 5432 inside the
+    # container. Postgres always listens on 5432 internally; only the host side moves.
+    ports:
+      - "${POSTGRES_HOST_PORT:-5434}:5432"
+
+    # A named volume, so data survives the container being deleted and recreated.
+    #
+    # Note the path: PostgreSQL 18 images expect the mount at /var/lib/postgresql,
+    # NOT /var/lib/postgresql/data as every earlier version used. Mounting the old
+    # path makes the container start and then immediately refuse to run.
+    volumes:
+      - pgdata:/var/lib/postgresql
+
+    # Postgres accepts connections a few seconds after the container starts.
+    # This tells Docker how to check whether it is genuinely ready, so that
+    # later work (tests, the API) can wait for "healthy" rather than guessing.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sentinel} -d ${POSTGRES_DB:-sentinel_rank}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  pgdata:

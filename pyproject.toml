@@ -1,0 +1,51 @@
+# Project metadata and DIRECT dependencies — the packages we deliberately chose.
+#
+# This file is maintained by hand. The full resolved environment, including every
+# package that came along as a dependency of these, is captured separately in
+# requirements.txt via "pip freeze". See ADR 0004.
+#
+#   Install:            .venv\Scripts\pip install -e ".[dev]"
+#   Refresh the lock:   .venv\Scripts\pip freeze > requirements.txt
+
+[project]
+name = "sentinel-rank"
+version = "0.1.0"
+description = "Explainable identity-security alert prioritisation"
+requires-python = ">=3.12"
+
+dependencies = [
+    # Web framework and data validation
+    "fastapi",              # the HTTP API
+    "uvicorn[standard]",    # the server that actually runs FastAPI
+    "pydantic",             # validates incoming JSON against our schema
+
+    # Database
+    "sqlalchemy",           # talks to PostgreSQL from Python
+    "psycopg[binary]",      # the PostgreSQL driver SQLAlchemy uses
+    "alembic",              # applies versioned changes to the database schema
+
+    # Configuration
+    "pydantic-settings",    # reads settings from .env, validated like any other schema
+]
+
+[project.optional-dependencies]
+# Needed to develop and test the project, but not to run it.
+dev = [
+    "pytest",               # the test runner
+    "httpx",                # lets tests call the API without starting a real server
+]
+
+# --- Build configuration ---
+# Tells the packaging tools that our code lives under src/, not at the repo root.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# --- Test configuration ---
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Show the reason for every skipped or failed test, and keep output readable.
+addopts = "-v --tb=short"

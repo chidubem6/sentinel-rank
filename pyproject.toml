@@ -32,7 +32,7 @@ dependencies = [
 # Needed to develop and test the project, but not to run it.
 dev = [
     "pytest",               # the test runner
-    "httpx",                # lets tests call the API without starting a real server
+    "httpx2",               # lets tests call the API without starting a real server
     "ruff",                 # checks formatting and catches common mistakes
 ]
 

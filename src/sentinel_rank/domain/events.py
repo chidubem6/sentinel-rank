@@ -64,7 +64,8 @@ class AuthenticationEvent(BaseModel):
     Trusted as given; see the accepted limitation in ADR 0001."""
 
     device_id: str | None = None
-    """Device identifier, where the provider supplies one. Supports new-device detection."""
+    """Device identifier, where the provider supplies one. Supports new-device
+    detection."""
 
     is_privileged: bool
     """Whether the account holds elevated privileges."""

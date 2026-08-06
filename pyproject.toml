@@ -33,6 +33,7 @@ dependencies = [
 dev = [
     "pytest",               # the test runner
     "httpx",                # lets tests call the API without starting a real server
+    "ruff",                 # checks formatting and catches common mistakes
 ]
 
 # --- Build configuration ---
@@ -43,6 +44,24 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+# --- Formatting and linting (ruff) ---
+# Two separate jobs sharing one tool:
+#   ruff format  — rewrites code into a single consistent layout, so nobody argues about it
+#   ruff check   — finds real mistakes: unused imports, undefined names, shadowed builtins
+[tool.ruff]
+line-length = 90          # matches the width the existing code and comments are written to
+target-version = "py312"  # lint against the oldest Python we claim to support
+
+[tool.ruff.lint]
+# Ruff groups its hundreds of rules behind short prefixes. These four are the
+# conservative default set — nothing here enforces taste, only correctness and tidiness.
+select = [
+    "E",   # pycodestyle errors — layout that breaks the style guide
+    "F",   # pyflakes — real bugs: unused imports, undefined names, unreachable code
+    "I",   # isort — imports sorted and grouped consistently
+    "UP",  # pyupgrade — flags syntax made obsolete by newer Python
+]
 
 # --- Test configuration ---
 [tool.pytest.ini_options]

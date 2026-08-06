@@ -1,4 +1,4 @@
-﻿alembic==1.19.0
+alembic==1.19.0
 annotated-doc==0.0.5
 annotated-types==0.8.0
 anyio==4.14.2
@@ -26,6 +26,8 @@ Pygments==2.20.0
 pytest==9.1.1
 python-dotenv==1.2.2
 PyYAML==6.0.3
+ruff==0.16.1
+-e git+https://github.com/chidubem6/sentinel-rank.git@9cefc9c7e3a3bc299e390ed4c780e7fa49b85139#egg=sentinel_rank
 SQLAlchemy==2.0.51
 starlette==1.4.1
 typing-inspection==0.4.2

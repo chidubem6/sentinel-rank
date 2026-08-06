@@ -1,0 +1,56 @@
+# Continuous integration — see docs/decisions/0006-continuous-integration.md
+#
+# GitHub reads any file under .github/workflows/ and runs it when its trigger fires.
+# Every run starts on a brand-new machine with nothing on it, which is the point:
+# it proves the repository is self-contained, not that it works on one laptop.
+
+name: tests
+
+# When to run. Both entries are needed and do different jobs:
+#   pull_request — puts the pass/fail tick on the PR, before it is merged
+#   push to main — confirms main is still green after a merge lands
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    # "matrix" runs this whole job once per listed value. Two versions, two runs,
+    # in parallel. 3.12 is the oldest version pyproject.toml claims to support and
+    # nothing else verifies that claim; 3.14 is what Chidubem develops on.
+    strategy:
+      fail-fast: false # let both finish, so we learn if it is one version or both
+      matrix:
+        python-version: ["3.12", "3.14"]
+
+    runs-on: ubuntu-latest
+    name: python ${{ matrix.python-version }}
+
+    steps:
+      # "uses" pulls in a prewritten action from another repository, so we do not
+      # hand-write the mechanics of cloning or installing Python.
+      - name: Check out the repository
+        uses: actions/checkout@v5
+
+      - name: Install Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # Installs from pyproject.toml, NOT requirements.txt. That is deliberate:
+      # if pyproject.toml is missing a package the code imports, this step fails
+      # here rather than silently working forever on a laptop that already has it.
+      - name: Install the project and its dev dependencies
+        run: pip install -e ".[dev]"
+
+      # --check / --diff mean "report problems, change nothing". A CI machine must
+      # never rewrite code — it reports, and a human fixes it locally.
+      - name: Check formatting
+        run: ruff format --check .
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Run tests
+        run: pytest
